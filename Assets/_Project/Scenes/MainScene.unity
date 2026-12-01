@@ -5739,6 +5739,37 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 889777779}
   m_SourcePrefab: {fileID: 100100000, guid: 36480a511278cb5479ff54fad34f4469, type: 3}
+--- !u!1 &100160120
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100160121}
+  m_Layer: 0
+  m_Name: HenFleePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100160121
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100160120}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 31.67, y: 0.33799934, z: -33.99}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &101401282
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10048,7 +10079,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: d1e9b726606f2f455b6f97502ad1dc26, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 612ffa81f1cdb06408a4c43f7472bb9b, type: 2}
   m_BuildHeightMesh: 0
 --- !u!64 &187053684
 MeshCollider:
@@ -16178,6 +16209,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7495434337452039495, guid: daaf1df394806be4b84a0c62406a5ca1, type: 3}
   m_PrefabInstance: {fileID: 318584857}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &322509610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 322509611}
+  m_Layer: 0
+  m_Name: ---------------------------- (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &322509611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 322509610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 960, y: 25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &322524772
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33768,6 +33830,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 681900151}
+  - component: {fileID: 681900152}
   m_Layer: 0
   m_Name: Fences (2)
   m_TagString: Untagged
@@ -33845,6 +33908,26 @@ Transform:
   - {fileID: 1438908776}
   m_Father: {fileID: 1966595725}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &681900152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681900150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: 00000000f46d2d58i
 --- !u!1 &681961078
 GameObject:
   m_ObjectHideFlags: 0
@@ -49196,6 +49279,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5067484531982131611, guid: d577ebad7d1260d41b3807f8e551d4db, type: 3}
   m_PrefabInstance: {fileID: 952053496}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &953063015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 953063016}
+  m_Layer: 0
+  m_Name: HenSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &953063016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 953063015}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 7.49, y: 0.33799934, z: -19.68}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &953108454
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -49292,8 +49406,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -781.4041, y: 113.72571}
-  m_SizeDelta: {x: -1629.0283, y: -672.7247}
+  m_AnchoredPosition: {x: -751.313, y: 113.72571}
+  m_SizeDelta: {x: -1568.8462, y: -672.7247}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &954019109
 MonoBehaviour:
@@ -75061,8 +75175,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -781.0873, y: 116.751526}
-  m_SizeDelta: {x: 253.7518, y: 370.5407}
+  m_AnchoredPosition: {x: -755.5172, y: 116.751526}
+  m_SizeDelta: {x: 304.892, y: 370.5407}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1469956769
 MonoBehaviour:
@@ -77254,6 +77368,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1500636146}
+  - component: {fileID: 1500636147}
   m_Layer: 0
   m_Name: Fences (1)
   m_TagString: Untagged
@@ -77339,6 +77454,26 @@ Transform:
   - {fileID: 406206229}
   m_Father: {fileID: 1966595725}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &1500636147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500636145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: 00000000f46d2d58i
 --- !u!1001 &1500911724
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79909,6 +80044,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1540787181}
+  - component: {fileID: 1540787182}
   m_Layer: 0
   m_Name: Fences
   m_TagString: Untagged
@@ -79997,6 +80133,26 @@ Transform:
   - {fileID: 620380267}
   m_Father: {fileID: 1966595725}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1540787182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1540787180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: 00000000f46d2d58i
 --- !u!1 &1541753574
 GameObject:
   m_ObjectHideFlags: 0
@@ -87647,6 +87803,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5067484531982131611, guid: d577ebad7d1260d41b3807f8e551d4db, type: 3}
   m_PrefabInstance: {fileID: 1686755176}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1689925112
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1689925113}
+  m_Layer: 0
+  m_Name: HenSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1689925113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689925112}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.97, y: 0.33799934, z: -5.56}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1692891329
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -91328,6 +91515,7 @@ GameObject:
   - component: {fileID: 1769255697}
   - component: {fileID: 1769255696}
   - component: {fileID: 1769255698}
+  - component: {fileID: 1769255699}
   m_Layer: 0
   m_Name: _Spawners
   m_TagString: Untagged
@@ -91436,6 +91624,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 81c1398cec36ff6479845cac8d97cf73, type: 2}
   - {fileID: 11400000, guid: 77c0dc041081849498673b4cc73999a3, type: 2}
   suspicionThreshold: 60
+--- !u!114 &1769255699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769255694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93629c1434541884baa686879c288217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HenSpawner
+  henPrefab: {fileID: 1748102458453708240, guid: bda7cc7afa5e5c74babc14cc75168e25, type: 3}
+  worm: {fileID: 1521021520}
+  spawnPoints:
+  - {fileID: 1689925113}
+  - {fileID: 2128145403}
+  - {fileID: 953063016}
+  fleePoint: {fileID: 100160121}
+  spawnChance: 1
+  minHensPerDay: 1
+  maxHensPerDay: 3
+  maxActiveHens: 5
 --- !u!1001 &1772739558
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -110278,6 +110489,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.2369523, y: 10.766559, z: 2.7036586}
   m_Center: {x: -0.56220686, y: 5.3349104, z: 0.06814619}
+--- !u!1 &2128145402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2128145403}
+  m_Layer: 0
+  m_Name: HenSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2128145403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2128145402}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -8.92, y: 0.33799934, z: -0.59}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2129129183
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -135869,6 +136111,11 @@ SceneRoots:
   - {fileID: 496293632}
   - {fileID: 1922777483}
   - {fileID: 1051915750}
+  - {fileID: 1689925113}
+  - {fileID: 2128145403}
+  - {fileID: 953063016}
+  - {fileID: 100160121}
+  - {fileID: 322509611}
   - {fileID: 681961079}
   - {fileID: 1912919351}
   - {fileID: 1734261222}
