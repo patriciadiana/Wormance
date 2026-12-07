@@ -2661,7 +2661,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 8.188753, y: 2.8341484, z: 4.871928}
-  m_Center: {x: 4.8342776, y: 0.038212895, z: 0.13473064}
+  m_Center: {x: 4.8342776, y: 0.1, z: 0.1}
 --- !u!1 &45974069 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4428742734220678586, guid: daaf1df394806be4b84a0c62406a5ca1, type: 3}
@@ -9378,7 +9378,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 6.2471676, y: 1, z: 5.4476366}
-  m_Center: {x: 3.4056983, y: -7.758456e-16, z: 0.078654714}
+  m_Center: {x: 3.4056983, y: 0, z: 0.1}
 --- !u!1 &172112236
 GameObject:
   m_ObjectHideFlags: 0
@@ -85925,6 +85925,7 @@ GameObject:
   - component: {fileID: 1521021522}
   - component: {fileID: 1521021523}
   - component: {fileID: 1521021524}
+  - component: {fileID: 1521021525}
   m_Layer: 7
   m_Name: WormAI
   m_TagString: Untagged
@@ -86065,6 +86066,18 @@ MonoBehaviour:
   recoverThreshold: 40
   audioManager: {fileID: 419112005}
   sadMusic: {fileID: 8300000, guid: 55cb7d2ed01b18540b8906510e69919c, type: 3}
+--- !u!114 &1521021525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521021518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4642a83bd04e8444a951444e6e005693, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WormSave
 --- !u!1 &1521578121
 GameObject:
   m_ObjectHideFlags: 0
@@ -99505,6 +99518,7 @@ GameObject:
   - component: {fileID: 1781078194}
   - component: {fileID: 1781078197}
   - component: {fileID: 1781078198}
+  - component: {fileID: 1781078199}
   m_Layer: 0
   m_Name: _GameManager
   m_TagString: Untagged
@@ -99581,6 +99595,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuGame
   menuSceneName: OanaScene
   pauseAudio: 1
+--- !u!114 &1781078199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781078191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f0f9ace186845a41804400d760afca1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSystem
+  allowSaving: 1
 --- !u!1001 &1781747751
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -140952,7 +140979,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 3.5400457, y: 1.9999998, z: 2}
-  m_Center: {x: 0.77008444, y: 0, z: 0}
+  m_Center: {x: 0.1, y: 0.1, z: 0.1}
 --- !u!4 &7891947208269881607
 Transform:
   m_ObjectHideFlags: 0
