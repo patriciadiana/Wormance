@@ -1,12 +1,11 @@
+
 using UnityEngine;
 
 public class NeighbourSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject neighbourPrefab;
-    /* Where she starts */
     [SerializeField] private Transform neighbourHousePoint;
-    /* Where she stops */
     [SerializeField] private Transform playerDoorPoint;
     [SerializeField] private Transform snoopPoint;
 
@@ -32,10 +31,59 @@ public class NeighbourSpawner : MonoBehaviour
     [SerializeField] private int minFirstDay = 2;
     [SerializeField] private int maxFirstDay = 4;
     [SerializeField] private float highSuspicionThreshold = 50f;
+    [SerializeField, Range(0f, 1f)] private float highSuspicionSpawnChance = 0.8f;
+    [SerializeField, Range(0f, 1f)] private float lowSuspicionSpawnChance = 0.5f;
 
-    private int firstMeetingDay = -1;
-    private bool hasMetPlayer = false;
+    private const string NPC_ID = "Neighbour";
+
+    private NPCDayScheduler scheduler;
+
+    private int visitSlots;
+    private bool hasMetPlayer;
     private GameObject activeNeighbour;
+
+    private void Awake()
+    {
+        scheduler = FindAnyObjectByType<NPCDayScheduler>();
+
+        if (scheduler == null)
+        {
+            Debug.LogError("[NeighbourSpawner] NPCDayScheduler not found!");
+            return;
+        }
+
+        scheduler.RegisterEvent(
+            NPC_ID,
+            "FirstMeeting",
+            minFirstDay,
+            maxFirstDay
+        );
+
+        visitSlots = Mathf.Max(
+            highSuspicionDialogues != null
+                ? highSuspicionDialogues.Length : 0,
+
+            lowSuspicionDialogues != null
+                ? lowSuspicionDialogues.Length : 0
+        );
+
+        for (int i = 0; i < visitSlots; i++)
+        {
+            scheduler.RegisterEvent(
+                NPC_ID,
+                "Visit_" + i,
+                maxFirstDay + 1,
+                finalDay - 1
+            );
+        }
+
+        scheduler.RegisterEvent(
+            NPC_ID,
+            "Ending",
+            finalDay,
+            finalDay
+        );
+    }
 
     private void OnEnable()
     {
@@ -49,111 +97,173 @@ public class NeighbourSpawner : MonoBehaviour
         GameEvents.OnDayEnded -= HandleDayEnded;
     }
 
-    void HandleDayStarted(int day)
+    private void HandleDayStarted(int day)
     {
-        if (day == finalDay)
-        {
-            float finalSuspicion = SuspicionManager.Instance.GetSuspicionLevel("Neighbour");
+        if (scheduler == null)
+            return;
 
-            DialogueData endingToPlay = finalSuspicion >= endingSuspicionThreshold
+        if (day == scheduler.GetScheduledDay(NPC_ID, "Ending"))
+        {
+            float suspicion =
+                SuspicionManager.Instance.GetSuspicionLevel(NPC_ID);
+
+            DialogueData endingDialogue =
+                suspicion >= endingSuspicionThreshold
                 ? endingArrestDialogue
                 : endingBestFriendsDialogue;
 
-            SpawnNeighbour(endingToPlay, null, playerDoorPoint, isEndingVisit: true);
+            SpawnNeighbour(
+                endingDialogue,
+                null,
+                playerDoorPoint,
+                true
+            );
+
             return;
         }
 
-        /* Set the meeting day random */
-        if (firstMeetingDay == -1)
+        if (!hasMetPlayer)
         {
-            firstMeetingDay = Random.Range(minFirstDay, maxFirstDay + 1);
-        }
-
-        bool shouldSpawn = false;
-        DialogueData dialogueToUse = null;
-        GameObject presentToGive = null;
-        Transform targetDestination = playerDoorPoint;
-
-        /* First meeting logic */
-        if (!hasMetPlayer && day == firstMeetingDay)
-        {
-            shouldSpawn = true;
-            dialogueToUse = firstMeetingDialogue;
-            presentToGive = firstMeetingPresentPrefab;
-            hasMetPlayer = true;
-        }
-        /* Decide what to do based on suspicion */
-        else if (hasMetPlayer && day > firstMeetingDay)
-        {
-            float suspicion = SuspicionManager.Instance.GetSuspicionLevel("Neighbour");
-            float spawnChance = suspicion >= highSuspicionThreshold ? 0.8f : 0.2f;
-
-            if (Random.value <= spawnChance)
+            if (day == scheduler.GetScheduledDay(NPC_ID, "FirstMeeting"))
             {
-                shouldSpawn = true;
+                SpawnNeighbour(
+                    firstMeetingDialogue,
+                    firstMeetingPresentPrefab,
+                    playerDoorPoint
+                );
+            }
 
-                if (suspicion >= highSuspicionThreshold)
-                {
-                    targetDestination = snoopPoint;
+            return;
+        }
 
-                    if (highSuspicionDialogues.Length > 0)
-                    {
-                        int index = Random.Range(0, highSuspicionDialogues.Length);
-                        dialogueToUse = highSuspicionDialogues[index];
-                    }
-                    if (highSuspicionPresents.Length > 0)
-                    {
-                        int index = Random.Range(0, highSuspicionPresents.Length);
-                        presentToGive = highSuspicionPresents[index];
-                    }
-                }
-                else
-                {
-                    targetDestination = playerDoorPoint;
+        for (int i = 0; i < visitSlots; i++)
+        {
+            if (day != scheduler.GetScheduledDay(
+                NPC_ID, "Visit_" + i))
+                continue;
 
-                    if (lowSuspicionDialogues.Length > 0)
-                    {
-                        int index = Random.Range(0, lowSuspicionDialogues.Length);
-                        dialogueToUse = lowSuspicionDialogues[index];
-                    }
-                    if (lowSuspicionPresents.Length > 0)
-                    {
-                        int index = Random.Range(0, lowSuspicionPresents.Length);
-                        presentToGive = lowSuspicionPresents[index];
-                    }
-                }
+            TrySpawnVisit();
+            break;
+        }
+    }
+
+    private void TrySpawnVisit()
+    {
+        if (activeNeighbour != null)
+            return;
+
+        float suspicion =
+            SuspicionManager.Instance.GetSuspicionLevel(NPC_ID);
+
+        float spawnChance =
+            suspicion >= highSuspicionThreshold
+            ? highSuspicionSpawnChance
+            : lowSuspicionSpawnChance;
+
+        if (Random.value > spawnChance)
+            return;
+
+        DialogueData dialogue = null;
+        GameObject present = null;
+        Transform destination;
+
+        if (suspicion >= highSuspicionThreshold)
+        {
+            destination = snoopPoint;
+
+            if (highSuspicionDialogues != null &&
+                highSuspicionDialogues.Length > 0)
+            {
+                dialogue = highSuspicionDialogues[
+                    Random.Range(0, highSuspicionDialogues.Length)
+                ];
+            }
+
+            if (highSuspicionPresents != null &&
+                highSuspicionPresents.Length > 0)
+            {
+                present = highSuspicionPresents[
+                    Random.Range(0, highSuspicionPresents.Length)
+                ];
+            }
+        }
+        else
+        {
+            destination = playerDoorPoint;
+
+            if (lowSuspicionDialogues != null &&
+                lowSuspicionDialogues.Length > 0)
+            {
+                dialogue = lowSuspicionDialogues[
+                    Random.Range(0, lowSuspicionDialogues.Length)
+                ];
+            }
+
+            if (lowSuspicionPresents != null &&
+                lowSuspicionPresents.Length > 0)
+            {
+                present = lowSuspicionPresents[
+                    Random.Range(0, lowSuspicionPresents.Length)
+                ];
             }
         }
 
-        if (shouldSpawn)
-        {
-            SpawnNeighbour(dialogueToUse, presentToGive, targetDestination);
-        }
+        SpawnNeighbour(dialogue, present, destination);
     }
 
-    void SpawnNeighbour(DialogueData dialogue, GameObject present, Transform destination,
-                        bool isEndingVisit = false)
+    private void SpawnNeighbour(
+        DialogueData dialogue,
+        GameObject present,
+        Transform destination,
+        bool isEndingVisit = false)
     {
-        if (activeNeighbour != null) return;
+        if (activeNeighbour != null)
+            return;
 
-        activeNeighbour = Instantiate(neighbourPrefab, neighbourHousePoint.position, neighbourHousePoint.rotation);
+        activeNeighbour = Instantiate(
+            neighbourPrefab,
+            neighbourHousePoint.position,
+            neighbourHousePoint.rotation
+        );
 
-        var neighbourScript = activeNeighbour.GetComponent<NeighbourNPC>();
+        NeighbourNPC neighbourScript =
+            activeNeighbour.GetComponent<NeighbourNPC>();
+
         if (neighbourScript != null)
         {
-            neighbourScript.Setup(dialogue, present, destination, neighbourHousePoint, isEndingVisit);
+            neighbourScript.Setup(
+                dialogue,
+                present,
+                destination,
+                neighbourHousePoint,
+                isEndingVisit
+            );
         }
 
-        Debug.Log("[Spawner] Neighbour spawned!");
+        Debug.Log("[NeighbourSpawner] Neighbour spawned!");
     }
 
-    void HandleDayEnded(int day)
+    private void HandleDayEnded(int day)
     {
         if (activeNeighbour != null)
         {
             Destroy(activeNeighbour);
+            activeNeighbour = null;
         }
     }
 
-    public void MarkAsMet() => hasMetPlayer = true;
+    public void MarkAsMet()
+    {
+        hasMetPlayer = true;
+        NotifyDialogueFinished();
+    }
+
+    // Call this whenever a Neighbour dialogue finishes.
+    public void NotifyDialogueFinished()
+    {
+        if (MomCallSpawner.Instance != null)
+        {
+            MomCallSpawner.Instance.NotifyNpcDialogueFinished();
+        }
+    }
 }

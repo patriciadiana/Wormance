@@ -1,10 +1,11 @@
 
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MomCallSpawner : MonoBehaviour
 {
+    public static MomCallSpawner Instance { get; private set; }
+
     [Header("Reference")]
     [SerializeField] private MomPhoneCall phone;
 
@@ -19,14 +20,53 @@ public class MomCallSpawner : MonoBehaviour
     [SerializeField] private DialogueData[] suspicionDialogues;
     [SerializeField] private float suspicionThreshold = 30f;
 
-    private bool hasCalledToday = false;
-    private bool isRingingScheduled = false;
+    private const string NPC_ID = "Mom";
 
-    private int currentCallIndex = 0;
-    private int currentSuspicionCallIndex = 0;
+    private NPCDayScheduler scheduler;
 
-    private int[] regularCallDays;
-    private bool regularDaysAssigned = false;
+    private bool hasCalledToday;
+    private bool isRingingScheduled;
+
+    private int currentSuspicionCallIndex;
+
+    private bool[] regularCallUsed;
+
+    private void Awake()
+    {
+        Instance = this;
+
+        scheduler = FindAnyObjectByType<NPCDayScheduler>();
+
+        if (scheduler == null)
+        {
+            Debug.LogError("[MomCallSpawner] NPCDayScheduler not found!");
+            return;
+        }
+
+        int regularCount = momDialogues != null
+            ? momDialogues.Length : 0;
+
+        regularCallUsed = new bool[regularCount];
+
+        // Only regular calls use the shared schedule.
+        for (int i = 0; i < regularCount; i++)
+        {
+            scheduler.RegisterEvent(
+                NPC_ID,
+                "Regular_" + i,
+                minDay,
+                maxDay
+            );
+        }
+
+        // Suspicion calls are deliberately NOT registered.
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
 
     private void OnEnable()
     {
@@ -44,91 +84,76 @@ public class MomCallSpawner : MonoBehaviour
     {
         hasCalledToday = false;
 
-        if (!regularDaysAssigned)
-        {
-            ScheduleRegularCalls(day);
-        }
-
-        if (currentCallIndex < momDialogues.Length &&
-            day >= regularCallDays[currentCallIndex])
-        {
-            StartCoroutine(RingPhoneAfterDelay(false));
-        }
-
-        CheckSuspicionCalls();
-    }
-
-    private void ScheduleRegularCalls(int currentDay)
-    {
-        int startDay = Mathf.Max(minDay, currentDay);
-
-        int availableDays = maxDay - startDay + 1;
-        int numberOfCalls = momDialogues.Length;
-
-        if (numberOfCalls == 0)
-        {
-            regularDaysAssigned = true;
+        if (scheduler == null || regularCallUsed == null)
             return;
-        }
 
-        if (availableDays < numberOfCalls)
+        for (int i = 0; i < regularCallUsed.Length; i++)
         {
-            Debug.LogWarning(
-                "[MomCallSpawner] Not enough days for all regular calls. " +
-                "Increase maxDay or reduce the number of calls."
+            if (regularCallUsed[i])
+                continue;
+
+            int scheduledDay = scheduler.GetScheduledDay(
+                NPC_ID,
+                "Regular_" + i
             );
 
-            return;
+            if (day == scheduledDay)
+            {
+                regularCallUsed[i] = true;
+                StartCall(momDialogues[i], false);
+                return;
+            }
         }
-
-        List<int> available = new List<int>();
-
-        for (int day = startDay; day <= maxDay; day++)
-        {
-            available.Add(day);
-        }
-
-        for (int i = 0; i < available.Count; i++)
-        {
-            int randomIndex = Random.Range(i, available.Count);
-
-            int temp = available[i];
-            available[i] = available[randomIndex];
-            available[randomIndex] = temp;
-        }
-
-        regularCallDays = new int[numberOfCalls];
-
-        for (int i = 0; i < numberOfCalls; i++)
-        {
-            regularCallDays[i] = available[i];
-        }
-
-        System.Array.Sort(regularCallDays);
-
-        regularDaysAssigned = true;
     }
 
-    private void CheckSuspicionCalls()
+    // Called after a Neighbour or Freak dialogue finishes.
+    public void NotifyNpcDialogueFinished()
     {
+        TrySuspicionCall();
+    }
+
+    private void TrySuspicionCall()
+    {
+        if (suspicionDialogues == null)
+            return;
+
         if (currentSuspicionCallIndex >= suspicionDialogues.Length)
             return;
 
         if (SuspicionManager.Instance == null)
             return;
 
-        float suspicion = SuspicionManager.Instance.GetSuspicionLevel(
-            suspicionDialogues[currentSuspicionCallIndex].npcId
-        );
+        if (hasCalledToday || isRingingScheduled)
+            return;
 
-        if (suspicion > suspicionThreshold)
-        {
-            if (!isRingingScheduled)
-                StartCoroutine(RingPhoneAfterDelay(true));
-        }
+        DialogueData dialogue =
+            suspicionDialogues[currentSuspicionCallIndex];
+
+        if (dialogue == null)
+            return;
+
+        float suspicion =
+            SuspicionManager.Instance.GetSuspicionLevel(dialogue.npcId);
+
+        if (suspicion <= suspicionThreshold)
+            return;
+
+        StartCall(dialogue, true);
     }
 
-    private IEnumerator RingPhoneAfterDelay(bool isSuspicionCall)
+    private void StartCall(DialogueData dialogue, bool isSuspicionCall)
+    {
+        if (dialogue == null || hasCalledToday || isRingingScheduled)
+            return;
+
+        StartCoroutine(
+            RingPhoneAfterDelay(dialogue, isSuspicionCall)
+        );
+    }
+
+    private IEnumerator RingPhoneAfterDelay(
+        DialogueData dialogue,
+        bool isSuspicionCall)
     {
         if (isRingingScheduled)
             yield break;
@@ -147,21 +172,13 @@ public class MomCallSpawner : MonoBehaviour
 
         if (phone != null && !hasCalledToday)
         {
-            DialogueData nextDialogue;
+            phone.StartRinging(dialogue);
+            hasCalledToday = true;
 
             if (isSuspicionCall)
             {
-                nextDialogue = suspicionDialogues[currentSuspicionCallIndex];
                 currentSuspicionCallIndex++;
             }
-            else
-            {
-                nextDialogue = momDialogues[currentCallIndex];
-                currentCallIndex++;
-            }
-
-            phone.StartRinging(nextDialogue);
-            hasCalledToday = true;
         }
 
         isRingingScheduled = false;

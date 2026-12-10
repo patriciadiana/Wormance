@@ -32,7 +32,7 @@ MonoBehaviour:
   choices:
   - dialogueIndex: 0
     choices:
-    - '"That sounds great! How about next weekend? "  '
+    - '"It''s the television. We''re watching her favourite show. "  '
     - '"That was me. I can do a very convincing impression. "  '
     - '"She''s become a worm."  '
     nextDialogueIndex: 010000000200000003000000i

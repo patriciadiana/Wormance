@@ -256,9 +256,7 @@ public class FreakNPC : MonoBehaviour, IInteractable
         float suspicion = SuspicionManager.Instance.GetSuspicionLevel("Jeremy");
         bool hasStalkPoints = stalkPoints != null && stalkPoints.Count > 0;
 
-        if (suspicion >= stalkThreshold &&
-            suspicion < SuspicionManager.Max &&
-            hasStalkPoints)
+        if (suspicion >= stalkThreshold && hasStalkPoints)
         {
             BeginStalking();
             return;

@@ -69,6 +69,14 @@ public class Stats{
         }
     }
 
+    public void SetRawStats(int sleepValue, int hungerValue, int loveValue, int happinessValue)
+    {
+        sleep = ClampStat(sleepValue);
+        hunger = ClampStat(hungerValue);
+        love = ClampStat(loveValue);
+        happiness = ClampStat(happinessValue);
+    }
+
     private static int ClampStat(int value) => System.Math.Clamp(value, 0, 100);
 
     public override string ToString() => $"Sleep: {Sleep}, Hunger: {Hunger}, Love: {Love}, Happiness: {Happiness}";

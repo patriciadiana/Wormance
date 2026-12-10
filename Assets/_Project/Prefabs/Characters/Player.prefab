@@ -306,6 +306,7 @@ GameObject:
   - component: {fileID: 6030459656441154786}
   - component: {fileID: 3686948942596512950}
   - component: {fileID: 6036307571130029330}
+  - component: {fileID: 1362075548056927111}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -415,6 +416,7 @@ MonoBehaviour:
   interactMask:
     serializedVersion: 2
     m_Bits: 128
+  handInventory: {fileID: 0}
 --- !u!114 &3686948942596512950
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -443,3 +445,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHandInventory
   heldPickup: {fileID: 0}
   throwForce: 5
+--- !u!114 &1362075548056927111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8493857026118672201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d804d2294fdb2f7449fcb463afdc0892, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSave
