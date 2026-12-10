@@ -506,9 +506,15 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             return false;
         }
 
+        NavMeshQueryFilter queryFilter = new NavMeshQueryFilter
+        {
+            agentTypeID = _agent.agentTypeID,
+            areaMask = _agent.areaMask
+        };
+
         if (!_agent.isOnNavMesh)
         {
-            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit agentPosition, 5f, NavMesh.AllAreas) ||
+            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit agentPosition, 5f, queryFilter) ||
                 !_agent.Warp(agentPosition.position))
             {
                 StopNavigationAndWarn("the worm is not on a valid NavMesh");
@@ -516,7 +522,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             }
         }
 
-        if (!NavMesh.SamplePosition(destination, out NavMeshHit destinationPosition, 5f, NavMesh.AllAreas))
+        if (!NavMesh.SamplePosition(destination, out NavMeshHit destinationPosition, 5f, queryFilter))
         {
             StopNavigationAndWarn("the destination is not on a valid NavMesh");
             return true;
@@ -526,7 +532,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             !IsInsideHouse(transform.position) &&
             frontDoor != null &&
             !frontDoor.IsOpen &&
-            TryRouteToDoor(destinationPosition.position, true))
+            TryRouteToDoor(destinationPosition.position, true, queryFilter))
         {
             return true;
         }
@@ -535,7 +541,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         if (NavMesh.CalculatePath(
                 transform.position,
                 destinationPosition.position,
-                NavMesh.AllAreas,
+                queryFilter,
                 targetPath) &&
             targetPath.status == NavMeshPathStatus.PathComplete &&
                     (!mustStayIndoors ||
@@ -561,7 +567,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             return true;
         }
 
-        if (TryRouteToDoor(destinationPosition.position, mustStayIndoors))
+        if (TryRouteToDoor(destinationPosition.position, mustStayIndoors, queryFilter))
         {
             return true;
         }
@@ -605,7 +611,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         return FindObjectsByType<DoorInteraction>();
     }
 
-    private bool TryRouteToDoor(Vector3 destination, bool mustStayIndoors)
+    private bool TryRouteToDoor(Vector3 destination, bool mustStayIndoors, NavMeshQueryFilter queryFilter)
     {
         DoorInteraction bestDoor = null;
         Vector3 bestApproachPosition = default;
@@ -623,7 +629,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
                 continue;
             }
 
-            if (!NavMesh.SamplePosition(approachPosition, out NavMeshHit approachHit, 1.5f, NavMesh.AllAreas))
+            if (!NavMesh.SamplePosition(approachPosition, out NavMeshHit approachHit, 1.5f, queryFilter))
             {
                 continue;
             }
@@ -632,7 +638,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             if (!NavMesh.CalculatePath(
                     _agent.nextPosition,
                     approachHit.position,
-                    NavMesh.AllAreas,
+                    queryFilter,
                     path) ||
                 path.status != NavMeshPathStatus.PathComplete)
             {

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,9 +10,11 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
     [Header("Scene Settings")]
     public string customizationSceneName = "CustomizeWorm";
 
+    [Header("Camera Reference")]
+    public Camera playerCamera;
+
     private bool isCustomizing = false;
-    private Camera mainCamera;
-    private Canvas mainCanvas;
+    private List<Canvas> mainCanvases = new List<Canvas>();
 
     private void Awake()
     {
@@ -28,15 +31,30 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
     {
         if (isCustomizing) return;
 
-        mainCamera = Camera.main;
+        if (playerCamera == null)
+        {
+            playerCamera = Camera.main;
+            if (playerCamera == null)
+            {
+                Camera[] allCameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
+                foreach (var cam in allCameras)
+                {
+                    if (cam.gameObject.scene.name != customizationSceneName)
+                    {
+                        playerCamera = cam;
+                        break;
+                    }
+                }
+            }
+        }
 
-        Canvas[] allCanvases = FindObjectsByType<Canvas>();
+        mainCanvases.Clear();
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude);
         foreach (var canvas in allCanvases)
         {
             if (canvas.gameObject.scene.name != customizationSceneName)
             {
-                mainCanvas = canvas;
-                break;
+                mainCanvases.Add(canvas);
             }
         }
 
@@ -47,10 +65,16 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
     {
         isCustomizing = true;
 
-        GameStateMachine.Instance.SetState(GameState.Paused);
+        if (GameStateMachine.Instance != null)
+            GameStateMachine.Instance.SetState(GameState.Paused);
 
-        if (mainCamera != null) mainCamera.gameObject.SetActive(false);
-        if (mainCanvas != null) mainCanvas.enabled = false;
+        if (playerCamera != null)
+            playerCamera.gameObject.SetActive(false);
+
+        foreach (var canvas in mainCanvases)
+        {
+            if (canvas != null) canvas.enabled = false;
+        }
 
         yield return SceneManager.LoadSceneAsync(customizationSceneName, LoadSceneMode.Additive);
 
@@ -69,10 +93,47 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
 
     private IEnumerator UnloadCustomization()
     {
-        yield return SceneManager.UnloadSceneAsync(customizationSceneName);
+        if (playerCamera == null)
+        {
+            playerCamera = Camera.main;
+            if (playerCamera == null)
+            {
+                Camera[] allCameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
+                foreach (var cam in allCameras)
+                {
+                    if (cam.gameObject.scene.name != customizationSceneName)
+                    {
+                        playerCamera = cam;
+                        break;
+                    }
+                }
+            }
+        }
+        if (playerCamera != null)
+            playerCamera.gameObject.SetActive(true);
 
-        if (mainCamera != null) mainCamera.gameObject.SetActive(true);
-        if (mainCanvas != null) mainCanvas.enabled = true;
+        if (mainCanvases.Count == 0)
+        {
+            Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
+            foreach (var canvas in allCanvases)
+            {
+                if (canvas.gameObject.scene.name != customizationSceneName)
+                {
+                    mainCanvases.Add(canvas);
+                }
+            }
+        }
+
+        foreach (var canvas in mainCanvases)
+        {
+            if (canvas != null)
+            {
+                canvas.gameObject.SetActive(true);
+                canvas.enabled = true;
+            }
+        }
+
+        yield return SceneManager.UnloadSceneAsync(customizationSceneName);
 
         WormAssembler wormAssembler = FindAnyObjectByType<WormAssembler>();
         if (wormAssembler != null)
@@ -80,7 +141,9 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
             wormAssembler.ApplySavedCustomization();
         }
 
-        GameStateMachine.Instance.SetState(GameState.Playing);
+        if (GameStateMachine.Instance != null)
+            GameStateMachine.Instance.SetState(GameState.Playing);
+
         isCustomizing = false;
     }
 }
