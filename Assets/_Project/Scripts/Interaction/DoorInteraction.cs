@@ -58,7 +58,7 @@ public class DoorInteraction : MonoBehaviour, IInteractable
         Vector3 center = doorRenderer.bounds.center;
         center.y = fromPosition.y;
 
-        Vector3 normal = doorRenderer.transform.right;
+        Vector3 normal = doorRenderer.transform.forward;
         normal.y = 0f;
         if (normal.sqrMagnitude < 0.001f)
         {
