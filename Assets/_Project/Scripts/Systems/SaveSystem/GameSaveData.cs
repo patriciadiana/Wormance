@@ -7,7 +7,9 @@ public class GameSaveData
     public string currentScene;
     public PlayerSaveData playerData = new PlayerSaveData();
     public WormSaveData wormData = new WormSaveData();
-
+    // NPC schedules
+    public List<NPCScheduledDay> npcSchedule =
+        new List<NPCScheduledDay>();
 }
 
 [System.Serializable]
