@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Top Hat
   prefab: {fileID: 8614756927439285060, guid: 4fec75eafbe2d724791b08612fb4838d, type: 3}
+  wormAffinity: 0
+  happinessEffect: 10
+  loveEffect: 5

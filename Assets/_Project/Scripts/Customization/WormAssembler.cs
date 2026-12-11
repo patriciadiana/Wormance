@@ -6,6 +6,16 @@ public class WormAssembler : MonoBehaviour
     public Transform hatSocket;
     public Transform eyewearSocket;
 
+    [Header("Available Items")]
+    public AccessoryData[] availableHats;
+    public AccessoryData[] availableEyewear;
+
+    private void Awake()
+    {
+        CustomizationData.availableHats = availableHats;
+        CustomizationData.availableEyewear = availableEyewear;
+    }
+
     void Start()
     {
         ApplySavedCustomization();
@@ -13,6 +23,7 @@ public class WormAssembler : MonoBehaviour
 
     public void ApplySavedCustomization()
     {
+        ApplyPendingOutfitEffects();
         ClearSocket(hatSocket);
         ClearSocket(eyewearSocket);
 
@@ -43,6 +54,39 @@ public class WormAssembler : MonoBehaviour
                 eye.transform.localRotation = Quaternion.identity;
             }
         }
+    }
+
+    private void ApplyPendingOutfitEffects()
+    {
+        if (CustomizationData.hasConfirmedOutfit ||
+            (CustomizationData.selectedHatIndex < 0 && CustomizationData.selectedEyewearIndex < 0))
+        {
+            return;
+        }
+
+        WormAI worm = GetComponent<WormAI>();
+        if (worm == null || worm.Stats == null)
+        {
+            Debug.LogWarning("Cannot apply pending accessory preferences because this assembler has no worm stats.", this);
+            return;
+        }
+
+        int happinessEffect = CustomizationData.GetHappinessEffect(
+            CustomizationData.availableHats,
+            CustomizationData.selectedHatIndex,
+            CustomizationData.availableEyewear,
+            CustomizationData.selectedEyewearIndex);
+        int loveEffect = CustomizationData.GetLoveEffect(
+            CustomizationData.availableHats,
+            CustomizationData.selectedHatIndex,
+            CustomizationData.availableEyewear,
+            CustomizationData.selectedEyewearIndex);
+
+        worm.Stats.Modify(StatsType.Happiness, happinessEffect);
+        worm.Stats.Modify(StatsType.Love, loveEffect);
+        CustomizationData.appliedHappinessEffect = happinessEffect;
+        CustomizationData.appliedLoveEffect = loveEffect;
+        CustomizationData.hasConfirmedOutfit = true;
     }
 
     private void ClearSocket(Transform socket)

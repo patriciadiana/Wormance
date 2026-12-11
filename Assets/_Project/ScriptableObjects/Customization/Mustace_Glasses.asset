@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Mustache Glasses
   prefab: {fileID: 6246424685907460079, guid: bbf6684a325c3e74885f5340a98fed5c, type: 3}
+  wormAffinity: 1
+  happinessEffect: 10
+  loveEffect: 5

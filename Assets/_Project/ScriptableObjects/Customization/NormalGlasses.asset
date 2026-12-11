@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Normal Glasses
   prefab: {fileID: 3339895412462686883, guid: 27937fde3cddde043a28234e6647ad9e, type: 3}
+  wormAffinity: 0
+  happinessEffect: 10
+  loveEffect: 5

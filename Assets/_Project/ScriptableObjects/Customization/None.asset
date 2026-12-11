@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: None
   prefab: {fileID: 0}
+  wormAffinity: 0
+  happinessEffect: 10
+  loveEffect: 5

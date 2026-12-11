@@ -1,3 +1,5 @@
+using System;
+
 public enum StatsType {Sleep,Hunger,Love,Happiness}
 
 
@@ -9,45 +11,21 @@ public class Stats{
     private int love;
     private int happiness;
 
-    public int Sleep{
-        get{
-            var q= new Query(StatsType.Sleep,sleep);
-            mediator.PerformQuery(this,q);
-            return q.val;
-        }
-    }
+    public event Action<StatsType, int> OnModifyRequested;
 
-    public int Hunger{
-        get{
-            var q= new Query(StatsType.Hunger,hunger);
-            mediator.PerformQuery(this,q);
-            return q.val;
-        }
-    }
-
-    public int Love{
-        get{
-            var q= new Query(StatsType.Love,love);
-            mediator.PerformQuery(this,q);
-            return q.val;
-        }
-    }
-    public int Happiness{
-        get{
-            var q= new Query(StatsType.Happiness,happiness);
-            mediator.PerformQuery(this,q);
-            return q.val;
-        }
-    }
+    public int Sleep => GetModifiedValue(StatsType.Sleep, sleep);
+    public int Hunger => GetModifiedValue(StatsType.Hunger, hunger);
+    public int Love => GetModifiedValue(StatsType.Love, love);
+    public int Happiness => GetModifiedValue(StatsType.Happiness, happiness);
 
     public Stats(StatsMediator mediator,BaseStats baseStats)
     {
         this.mediator=mediator;
         this.baseStats=baseStats;
-        sleep = baseStats.sleep;
-        hunger = baseStats.hunger;
-        love = baseStats.love;
-        happiness = baseStats.happiness;
+        sleep = ClampStat(baseStats.sleep);
+        hunger = ClampStat(baseStats.hunger);
+        love = ClampStat(baseStats.love);
+        happiness = ClampStat(baseStats.happiness);
     }
 
     public void Modify(StatsType statType, int amount)
@@ -66,6 +44,13 @@ public class Stats{
             case StatsType.Happiness:
                 happiness = ClampStat(happiness + amount);
                 break;
+            default:
+                return;
+        }
+
+        if (amount != 0)
+        {
+            OnModifyRequested?.Invoke(statType, amount);
         }
     }
 
@@ -78,6 +63,13 @@ public class Stats{
     }
 
     private static int ClampStat(int value) => System.Math.Clamp(value, 0, 100);
+
+    private int GetModifiedValue(StatsType statType, int value)
+    {
+        var query = new Query(statType, value);
+        mediator.PerformQuery(this, query);
+        return ClampStat(query.val);
+    }
 
     public override string ToString() => $"Sleep: {Sleep}, Hunger: {Hunger}, Love: {Love}, Happiness: {Happiness}";
 }

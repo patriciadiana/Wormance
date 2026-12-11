@@ -64,24 +64,22 @@ public abstract class Pickup : MonoBehaviour, IVisitor,IInteractable
             return false;
         }
 
+        Transform targetHand = handTransform != null ? handTransform : handInventory.HandTransform;
+        if (targetHand == null)
+        {
+            Debug.LogError($"No hand anchor is assigned for pickup {name}.", this);
+            return false;
+        }
+
         if (!handInventory.TryHoldPickup(this.gameObject))
         {
             return false;
         }
 
         _isHeldByPlayer = true;
-
-        if (handTransform != null)
-        {
-            transform.SetParent(handTransform);
-            transform.localPosition = Vector3.zero;
-           
-            transform.localRotation = Quaternion.Euler(0, 0, 0);
-        }
-        else
-        {
-            Debug.LogWarning("Assign hand in inspector");
-        }
+        transform.SetParent(targetHand, false);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
 
         SetWorldPhysicsEnabled(false);
 

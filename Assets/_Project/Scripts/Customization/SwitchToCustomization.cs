@@ -31,6 +31,9 @@ public class SwitchToCustomization : MonoBehaviour, IInteractable
     {
         if (isCustomizing) return;
 
+        // The scene has multiple stations; finish the one that actually opened customization.
+        Instance = this;
+
         if (playerCamera == null)
         {
             playerCamera = Camera.main;

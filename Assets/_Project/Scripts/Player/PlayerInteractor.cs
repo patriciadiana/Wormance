@@ -15,7 +15,19 @@ public class PlayerInteractor : MonoBehaviour
     private PlayerInputHandler input;
     private IInteractable currentTarget;
 
-    void Awake() => input = GetComponent<PlayerInputHandler>();
+    void Awake()
+    {
+        input = GetComponent<PlayerInputHandler>();
+        if (handInventory == null)
+        {
+            handInventory = GetComponentInChildren<PlayerHandInventory>(true);
+        }
+
+        if (handInventory == null)
+        {
+            Debug.LogError($"{nameof(PlayerInteractor)} requires a {nameof(PlayerHandInventory)}.", this);
+        }
+    }
 
     void Update()
     {
@@ -49,7 +61,7 @@ public class PlayerInteractor : MonoBehaviour
         }
         if(input.DropPressed)
         {
-            if(handInventory.HasHeldPickup)
+            if(handInventory != null && handInventory.HasHeldPickup)
             {
                 handInventory.TryDropHeldPickup(
                     transform.position + transform.forward * 0.75f,

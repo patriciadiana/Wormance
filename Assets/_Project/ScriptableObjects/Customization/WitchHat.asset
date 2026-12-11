@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Witch Hat
   prefab: {fileID: 7105599347257754608, guid: 7f73e0ce431aa8f4ab0d2dc356bc317d, type: 3}
+  wormAffinity: 2
+  happinessEffect: 10
+  loveEffect: 5

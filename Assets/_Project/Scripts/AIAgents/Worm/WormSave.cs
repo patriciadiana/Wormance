@@ -20,6 +20,11 @@ public class WormSave : MonoBehaviour, ISaveable
             saveData.wormData = new WormSaveData();
 
         saveData.wormData.wormPosition = transform.position;
+        saveData.wormData.hasConfirmedOutfit = CustomizationData.hasConfirmedOutfit;
+        saveData.wormData.selectedHatIndex = CustomizationData.selectedHatIndex;
+        saveData.wormData.selectedEyewearIndex = CustomizationData.selectedEyewearIndex;
+        saveData.wormData.appliedHappinessEffect = CustomizationData.appliedHappinessEffect;
+        saveData.wormData.appliedLoveEffect = CustomizationData.appliedLoveEffect;
 
         if (wormAI != null && wormAI.Stats != null)
         {
@@ -34,10 +39,26 @@ public class WormSave : MonoBehaviour, ISaveable
     {
         if (saveData.wormData == null) return;
 
+        CustomizationData.hasConfirmedOutfit = saveData.wormData.hasConfirmedOutfit;
+        CustomizationData.selectedHatIndex = CustomizationData.hasConfirmedOutfit
+            ? saveData.wormData.selectedHatIndex
+            : -1;
+        CustomizationData.selectedEyewearIndex = CustomizationData.hasConfirmedOutfit
+            ? saveData.wormData.selectedEyewearIndex
+            : -1;
+        CustomizationData.appliedHappinessEffect = saveData.wormData.appliedHappinessEffect;
+        CustomizationData.appliedLoveEffect = saveData.wormData.appliedLoveEffect;
+
         if (agent != null && agent.isOnNavMesh)
             agent.Warp(saveData.wormData.wormPosition);
         else
             transform.position = saveData.wormData.wormPosition;
+
+        WormAssembler assembler = FindAnyObjectByType<WormAssembler>();
+        if (assembler != null)
+        {
+            assembler.ApplySavedCustomization();
+        }
 
         if (wormAI != null && wormAI.Stats != null)
         {
