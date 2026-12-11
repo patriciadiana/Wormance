@@ -26,6 +26,9 @@ public class WormCustomization : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        CustomizationData.availableHats = availableHats;
+        CustomizationData.availableEyewear = availableEyewear;
+
         if (CustomizationData.selectedHatIndex >= 0
             && availableHats != null
             && CustomizationData.selectedHatIndex < availableHats.Length)
@@ -128,10 +131,57 @@ public class WormCustomization : MonoBehaviour
 
     public void SaveAndPlay()
     {
+        int previousHappinessEffect = CustomizationData.hasConfirmedOutfit
+            ? CustomizationData.appliedHappinessEffect
+            : CustomizationData.GetHappinessEffect(
+                CustomizationData.availableHats,
+                CustomizationData.selectedHatIndex,
+                CustomizationData.availableEyewear,
+                CustomizationData.selectedEyewearIndex);
+        int previousLoveEffect = CustomizationData.hasConfirmedOutfit
+            ? CustomizationData.appliedLoveEffect
+            : CustomizationData.GetLoveEffect(
+                CustomizationData.availableHats,
+                CustomizationData.selectedHatIndex,
+                CustomizationData.availableEyewear,
+                CustomizationData.selectedEyewearIndex);
+        int nextHappinessEffect = CustomizationData.GetHappinessEffect(
+            availableHats,
+            currentHatIndex,
+            availableEyewear,
+            currentEyewearIndex);
+        int nextLoveEffect = CustomizationData.GetLoveEffect(
+            availableHats,
+            currentHatIndex,
+            availableEyewear,
+            currentEyewearIndex);
+
+        WormAI worm = FindAnyObjectByType<WormAI>();
+        if (previousHappinessEffect != nextHappinessEffect ||
+            previousLoveEffect != nextLoveEffect)
+        {
+            if (worm == null || worm.Stats == null)
+            {
+                Debug.LogWarning("Cannot apply accessory preferences because no worm with stats is active.", this);
+            }
+            else
+            {
+                worm.Stats.Modify(StatsType.Happiness, nextHappinessEffect - previousHappinessEffect);
+                worm.Stats.Modify(StatsType.Love, nextLoveEffect - previousLoveEffect);
+            }
+        }
+
         CustomizationData.selectedHatIndex = currentHatIndex;
         CustomizationData.selectedEyewearIndex = currentEyewearIndex;
         CustomizationData.availableHats = availableHats;
         CustomizationData.availableEyewear = availableEyewear;
+        CustomizationData.appliedHappinessEffect = worm != null && worm.Stats != null
+            ? nextHappinessEffect
+            : 0;
+        CustomizationData.appliedLoveEffect = worm != null && worm.Stats != null
+            ? nextLoveEffect
+            : 0;
+        CustomizationData.hasConfirmedOutfit = worm != null && worm.Stats != null;
 
         if (UnityEngine.EventSystems.EventSystem.current != null)
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);

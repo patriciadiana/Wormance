@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Sunglasses
   prefab: {fileID: 1841688527617578369, guid: eea123c722635cf489ba6e6a2e7f6123, type: 3}
+  wormAffinity: 2
+  happinessEffect: 10
+  loveEffect: 5

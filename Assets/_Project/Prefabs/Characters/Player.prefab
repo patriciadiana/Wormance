@@ -416,7 +416,7 @@ MonoBehaviour:
   interactMask:
     serializedVersion: 2
     m_Bits: 128
-  handInventory: {fileID: 0}
+  handInventory: {fileID: 6036307571130029330}
 --- !u!114 &3686948942596512950
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,6 +444,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHandInventory
   heldPickup: {fileID: 0}
+  handTransform: {fileID: 8778134330699216071}
   throwForce: 5
 --- !u!114 &1362075548056927111
 MonoBehaviour:

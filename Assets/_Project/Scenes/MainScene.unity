@@ -11876,6 +11876,7 @@ MonoBehaviour:
   type: 3
   opTYPE: 0
   value: -30
+  effectMode: 0
   duration: 120
 --- !u!135 &211738141
 SphereCollider:
@@ -40303,12 +40304,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 745878319}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.391, y: 0.42, z: 0.089}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0.00038480942, y: -0.10231091, z: -0.00083449634, w: 0.99475205}
+  m_LocalPosition: {x: -4.439733, y: 1.3372499, z: -0.48031893}
+  m_LocalScale: {x: 3.2198865, y: 3.2198856, z: 3.2198865}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1521021519}
+  m_Father: {fileID: 1005707961}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &746598316
 GameObject:
@@ -47968,7 +47969,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -47985,7 +47986,7 @@ Canvas:
   m_Enabled: 1
   serializedVersion: 3
   m_RenderMode: 0
-  m_Camera: {fileID: 0}
+  m_Camera: {fileID: 659429130}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -54961,6 +54962,12 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 621b243454d9b3a92af6348223512911, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 745878320}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 621b243454d9b3a92af6348223512911, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1879233347}
     - targetCorrespondingSourceObject: {fileID: -2639638324218457063, guid: 621b243454d9b3a92af6348223512911, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1917760593}
@@ -80214,6 +80221,7 @@ MonoBehaviour:
   type: 0
   opTYPE: 0
   value: -20
+  effectMode: 0
   duration: 300
 --- !u!135 &1429122237
 SphereCollider:
@@ -86739,8 +86747,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1005707961}
-  - {fileID: 745878320}
-  - {fileID: 1879233347}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1521021520
@@ -86778,7 +86784,30 @@ MonoBehaviour:
   approachSocialThreshold: 80
   roamTargetDuration: 8
   sleepRecoveryStepsPerDay: 10
-  sleepRecoveryAmount: 10
+  sleepRecoveryAmount: 20
+  hungerRecoveryStepsPerDay: 10
+  sleepLossPerDay: 10
+  hungerIncreasePerDay: 15
+  socialLossPerDay: 3
+  statDecayDelayAfterCare: 30
+  sleepRecoveryAtDayStart: 5
+  hungerIncreaseAtDayStart: 10
+  hungerRecoveryAmount: 20
+  criticalStatThreshold: 45
+  sadSpeedMultiplier: 0.75
+  happySpeedMultiplier: 1.2
+  moodSpeedChangeRate: 3
+  wormAnimator: {fileID: 0}
+  sleepingAnimationParameter: IsSleeping
+  modifierPickupPrefabs:
+  - {fileID: 5402132093657419341, guid: cca44194418d15142befd7d6961eb005, type: 3}
+  - {fileID: 1759731777091910999, guid: e4b9be78c23cde141a717ddc58d3a8b8, type: 3}
+  pickupSpawnPoints: []
+  pickupsToSpawnPerDay: 2
+  maxActiveModifierPickups: 5
+  pickupSpawnRandomRadius: 2
+  pickupSpawnNavMeshRadius: 2
+  pickupSpawnHeight: 0.15
   distancerun: 4
   interactPrompt: Give item
 --- !u!195 &1521021521
@@ -86840,6 +86869,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WormAssembler
   hatSocket: {fileID: 1879233347}
   eyewearSocket: {fileID: 745878320}
+  availableHats:
+  - {fileID: 11400000, guid: 90860fc9f801e234ebd540c133e49e53, type: 2}
+  - {fileID: 11400000, guid: b14dc52e9536000449a31b4d7d556bd6, type: 2}
+  - {fileID: 11400000, guid: 91706c58ee9138b40adbda46bcf7c604, type: 2}
+  - {fileID: 11400000, guid: 4c03d041abc8a664ebd822bfc9b0038a, type: 2}
+  - {fileID: 11400000, guid: 04d37c84845db0445a7a0b68de6bb5f0, type: 2}
+  - {fileID: 11400000, guid: 0bdbf2882679bf64d92c0c0084267599, type: 2}
+  - {fileID: 11400000, guid: b73b755d44f27f54bbbd7d133f1f48b9, type: 2}
+  availableEyewear:
+  - {fileID: 11400000, guid: 90860fc9f801e234ebd540c133e49e53, type: 2}
+  - {fileID: 11400000, guid: 4df491ec541c1064c9abbc098dff3798, type: 2}
+  - {fileID: 11400000, guid: b5fce898e0d202041aac2f92d3e324c5, type: 2}
+  - {fileID: 11400000, guid: 17280264fc24f8240b9ff154c0cb7769, type: 2}
 --- !u!114 &1521021524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105393,12 +105435,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1879233346}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -0.371, y: 0.4549, z: 0.003}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalRotation: {x: 0.00031797666, y: 0.6310512, z: -0.0008621794, w: 0.7757407}
+  m_LocalPosition: {x: -4.1332483, y: 1.4301394, z: -0.40353477}
+  m_LocalScale: {x: 2.25392, y: 2.2539198, z: 2.25392}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 1521021519}
+  m_Father: {fileID: 1005707961}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1001 &1880193026
 PrefabInstance:

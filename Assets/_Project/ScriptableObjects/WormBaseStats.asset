@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: WormBaseStats
   m_EditorClassIdentifier: Assembly-CSharp::BaseStats
   hunger: 20
-  sleep: 29
-  love: 60
-  happiness: 20
+  sleep: 80
+  love: 80
+  happiness: 80

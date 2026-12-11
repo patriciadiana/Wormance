@@ -11,11 +11,25 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
     private Vector3 _doorApproachPosition;
     private Transform _roamTarget;
     private float _roamTargetExpiresAt;
+    private float _baseAgentSpeed;
     private float _doorRouteWarningExpiresAt;
     private float _navigationWarningExpiresAt;
     private Collider[] _indoorAreaColliders;
     private Coroutine _sleepCoroutine;
+    private Coroutine _eatingCoroutine;
     private DayCycleSystem _dayCycle;
+    private float _sleepDriftRemainder;
+    private float _hungerDriftRemainder;
+    private float _loveDriftRemainder;
+    private float _happinessDriftRemainder;
+    private float _sleepDecayDelayRemaining;
+    private float _hungerDecayDelayRemaining;
+    private float _loveDecayDelayRemaining;
+    private float _happinessDecayDelayRemaining;
+    private bool _criticalNeedsEndingStarted;
+    private bool _sleepAnimationActive;
+    private bool _warnedMissingSleepAnimationParameter;
+    private readonly List<GameObject> _spawnedModifierPickups = new List<GameObject>();
 
     public GameObject boyfriend;
 
@@ -43,7 +57,39 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
     [SerializeField] private int approachSocialThreshold = 80;
     [SerializeField] private float roamTargetDuration = 8f;
     [SerializeField] private int sleepRecoveryStepsPerDay = 10;
-    [SerializeField] private int sleepRecoveryAmount = 10;
+    [SerializeField] private int sleepRecoveryAmount = 20;
+    [SerializeField, Min(1)] private int hungerRecoveryStepsPerDay = 10;
+
+    [Header("Daily stat changes")]
+    [SerializeField, Min(0f), Tooltip("Stat points changed over one full game day.")]
+    private float sleepLossPerDay = 10f;
+    [SerializeField, Min(0f), Tooltip("Stat points changed over one full game day.")]
+    private float hungerIncreasePerDay = 15f;
+    [SerializeField, Min(0f), Tooltip("Slow passive daily decay for each social stat.")]
+    private float socialLossPerDay = 3f;
+    [SerializeField, Min(0f)] private float statDecayDelayAfterCare = 30f;
+    [SerializeField, Min(0)] private int sleepRecoveryAtDayStart = 5;
+    [SerializeField, Min(0)] private int hungerIncreaseAtDayStart = 10;
+    [SerializeField, Min(1)] private int hungerRecoveryAmount = 20;
+    [SerializeField, Range(1, 100)] private int criticalStatThreshold = 45;
+
+    [Header("Mood movement")]
+    [SerializeField, Range(0.1f, 2f)] private float sadSpeedMultiplier = 0.75f;
+    [SerializeField, Range(0.1f, 2f)] private float happySpeedMultiplier = 1.2f;
+    [SerializeField, Min(0f)] private float moodSpeedChangeRate = 3f;
+
+    [Header("Sleep animation")]
+    [SerializeField] private Animator wormAnimator;
+    [SerializeField] private string sleepingAnimationParameter = "IsSleeping";
+
+    [Header("Modifier pickup spawning")]
+    [SerializeField] private StatModifierPickup[] modifierPickupPrefabs;
+    [SerializeField] private Transform[] pickupSpawnPoints;
+    [SerializeField, Min(0)] private int pickupsToSpawnPerDay = 2;
+    [SerializeField, Range(1, 5)] private int maxActiveModifierPickups = 5;
+    [SerializeField, Min(0f)] private float pickupSpawnRandomRadius = 2f;
+    [SerializeField, Min(0.1f)] private float pickupSpawnNavMeshRadius = 2f;
+    [SerializeField, Min(0f)] private float pickupSpawnHeight = 0.15f;
 
     public float distancerun = 4.0f;
     [SerializeField] private string interactPrompt = "Give item";
@@ -55,6 +101,17 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
 
     protected virtual void Awake()
     {
+        _agent = GetComponent<NavMeshAgent>();
+        if (_agent != null)
+        {
+            ConfigureWormNavMeshAgent();
+        }
+
+        if (wormAnimator == null)
+        {
+            wormAnimator = GetComponentInChildren<Animator>(true);
+        }
+
         if (baseStats == null)
         {
             Debug.LogError($"{nameof(baseStats)} is not assigned on {name}.", this);
@@ -68,6 +125,27 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         }
         RefreshPlayerHouseState();
         Stats = new Stats(new StatsMediator(), baseStats);
+    }
+
+    private void OnEnable()
+    {
+        GameEvents.OnDayStarted += HandleDayStarted;
+        if (Stats != null)
+        {
+            Stats.OnModifyRequested += HandleStatModifyRequested;
+        }
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.OnDayStarted -= HandleDayStarted;
+        if (Stats != null)
+        {
+            Stats.OnModifyRequested -= HandleStatModifyRequested;
+        }
+
+        StopSleeping();
+        StopEating();
     }
 
     public void Accept(IVisitor visitor) => visitor.Visit(this);
@@ -155,6 +233,7 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         // Configure it explicitly in case the scene component predates that agent.
         ConfigureWormNavMeshAgent();
         _agent.areaMask = NavMesh.AllAreas;
+        _baseAgentSpeed = _agent.speed;
     }
 
     private void ConfigureWormNavMeshAgent()
@@ -175,28 +254,31 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
 
     void Update()
     {
-
-        Stats?.mediator.Update(Time.deltaTime);
-
         if (_agent == null || Stats == null)
         {
             return;
         }
 
+        if (GameStateMachine.Instance != null && GameStateMachine.Instance.IsPlaying)
+        {
+            Stats.mediator.Update(Time.deltaTime);
+            UpdateGradualStatChanges(Time.deltaTime);
+            if (TryStartCriticalNeedsEnding())
+            {
+                return;
+            }
+        }
+
+        UpdateMoodMovementSpeed();
         CollectNearbyModifierPickup();
         if (TryOpenNearbyDoor())
         {
             return;
         }
 
-        if (boyfriend == null)
-        {
-            MoveToClosestModifierPickup();
-            return;
-        }
-
         RefreshPlayerHouseState();
         UpdateSleepingState();
+        UpdateEatingState();
 
         // Needs have priority over social behaviour.
         if (Stats.Sleep < sleepThreshold && bed != null)
@@ -208,6 +290,12 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         if (Stats.Hunger >= hungerThreshold && kitchenPoint != null)
         {
             MoveToIndoorDestination(kitchenPoint.position);
+            return;
+        }
+
+        if (boyfriend == null)
+        {
+            MoveToClosestModifierPickup();
             return;
         }
 
@@ -255,6 +343,248 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         {
             isBoyfriendInside = floorMeshRenderer.bounds.Contains(boyfriend.transform.position);
         }
+    }
+
+    private void UpdateGradualStatChanges(float deltaTime)
+    {
+        if (_dayCycle == null || _dayCycle.dayDuration <= 0f)
+        {
+            return;
+        }
+
+        float sleepDayFraction = GetDecayTime(ref _sleepDecayDelayRemaining, deltaTime) / _dayCycle.dayDuration;
+        float hungerDayFraction = GetDecayTime(ref _hungerDecayDelayRemaining, deltaTime) / _dayCycle.dayDuration;
+        float loveDayFraction = GetDecayTime(ref _loveDecayDelayRemaining, deltaTime) / _dayCycle.dayDuration;
+        float happinessDayFraction = GetDecayTime(ref _happinessDecayDelayRemaining, deltaTime) / _dayCycle.dayDuration;
+
+        ApplyGradualChange(StatsType.Sleep, ref _sleepDriftRemainder, -sleepLossPerDay * sleepDayFraction);
+        ApplyGradualChange(StatsType.Hunger, ref _hungerDriftRemainder, hungerIncreasePerDay * hungerDayFraction);
+        ApplyGradualChange(StatsType.Love, ref _loveDriftRemainder, -socialLossPerDay * loveDayFraction);
+        ApplyGradualChange(StatsType.Happiness, ref _happinessDriftRemainder, -socialLossPerDay * happinessDayFraction);
+    }
+
+    private float GetDecayTime(ref float delayRemaining, float elapsed)
+    {
+        float delayedTime = Mathf.Min(delayRemaining, elapsed);
+        delayRemaining -= delayedTime;
+        return elapsed - delayedTime;
+    }
+
+    private void HandleStatModifyRequested(StatsType statType, int amount)
+    {
+        bool improvesNeed = statType switch
+        {
+            StatsType.Sleep => amount > 0,
+            StatsType.Hunger => amount < 0,
+            StatsType.Love => amount > 0,
+            StatsType.Happiness => amount > 0,
+            _ => false
+        };
+
+        if (!improvesNeed)
+        {
+            return;
+        }
+
+        switch (statType)
+        {
+            case StatsType.Sleep:
+                _sleepDecayDelayRemaining = statDecayDelayAfterCare;
+                break;
+            case StatsType.Hunger:
+                _hungerDecayDelayRemaining = statDecayDelayAfterCare;
+                break;
+            case StatsType.Love:
+                _loveDecayDelayRemaining = statDecayDelayAfterCare;
+                break;
+            case StatsType.Happiness:
+                _happinessDecayDelayRemaining = statDecayDelayAfterCare;
+                break;
+        }
+    }
+
+    private void ApplyGradualChange(StatsType statType, ref float remainder, float change)
+    {
+        int currentValue = GetStatValue(statType);
+        if ((currentValue <= 0 && change < 0f) || (currentValue >= 100 && change > 0f))
+        {
+            remainder = 0f;
+            return;
+        }
+
+        remainder += change;
+        int wholeChange = (int)remainder;
+        if (wholeChange == 0)
+        {
+            return;
+        }
+
+        Stats.Modify(statType, wholeChange);
+        remainder -= wholeChange;
+
+        int updatedValue = GetStatValue(statType);
+        if ((updatedValue <= 0 && remainder < 0f) || (updatedValue >= 100 && remainder > 0f))
+        {
+            remainder = 0f;
+        }
+    }
+
+    private int GetStatValue(StatsType statType)
+    {
+        return statType switch
+        {
+            StatsType.Sleep => Stats.Sleep,
+            StatsType.Hunger => Stats.Hunger,
+            StatsType.Love => Stats.Love,
+            StatsType.Happiness => Stats.Happiness,
+            _ => 0
+        };
+    }
+
+    private void HandleDayStarted(int day)
+    {
+        SpawnModifierPickups();
+
+        if (day <= 1 || Stats == null)
+        {
+            return;
+        }
+
+        Stats.Modify(StatsType.Sleep, sleepRecoveryAtDayStart);
+        Stats.Modify(StatsType.Hunger, hungerIncreaseAtDayStart);
+    }
+
+    private void SpawnModifierPickups()
+    {
+        if (modifierPickupPrefabs == null || modifierPickupPrefabs.Length == 0)
+        {
+            return;
+        }
+
+        _spawnedModifierPickups.RemoveAll(pickup => pickup == null);
+
+        if (getModifierPickups == null)
+        {
+            getModifierPickups = new List<GameObject>();
+        }
+
+        List<StatModifierPickup> availablePrefabs = new List<StatModifierPickup>();
+        foreach (StatModifierPickup prefab in modifierPickupPrefabs)
+        {
+            if (prefab == null)
+            {
+                Debug.LogWarning($"A pickup prefab is not assigned on {name}.", this);
+            }
+            else
+            {
+                availablePrefabs.Add(prefab);
+            }
+        }
+
+        if (availablePrefabs.Count == 0)
+        {
+            return;
+        }
+
+        int maximumActive = Mathf.Clamp(maxActiveModifierPickups, 1, 5);
+        int availableSlots = Mathf.Max(0, maximumActive - _spawnedModifierPickups.Count);
+        int pickupCount = Mathf.Min(Mathf.Max(0, pickupsToSpawnPerDay), availableSlots);
+
+        for (int i = 0; i < pickupCount; i++)
+        {
+            if (!TryGetPickupSpawnPosition(out Vector3 spawnPosition))
+            {
+                Debug.LogWarning($"Could not find a NavMesh position to spawn pickups for {name}.", this);
+                return;
+            }
+
+            StatModifierPickup prefab = availablePrefabs[Random.Range(0, availablePrefabs.Count)];
+            StatModifierPickup spawnedPickup = Instantiate(
+                prefab,
+                spawnPosition,
+                prefab.transform.rotation
+            );
+            _spawnedModifierPickups.Add(spawnedPickup.gameObject);
+            getModifierPickups.Add(spawnedPickup.gameObject);
+        }
+    }
+
+    private bool TryGetPickupSpawnPosition(out Vector3 spawnPosition)
+    {
+        List<Transform> candidates = new List<Transform>();
+        AddValidPoints(candidates, pickupSpawnPoints);
+        if (candidates.Count == 0)
+        {
+            AddValidPoints(candidates, GetRoamPoints());
+        }
+
+        NavMeshQueryFilter filter = new NavMeshQueryFilter
+        {
+            agentTypeID = _agent != null ? _agent.agentTypeID : 0,
+            areaMask = _agent != null ? _agent.areaMask : NavMesh.AllAreas
+        };
+
+        int attempts = Mathf.Max(1, candidates.Count * 2);
+        for (int attempt = 0; attempt < attempts; attempt++)
+        {
+            Vector3 candidatePosition;
+            if (candidates.Count > 0)
+            {
+                Transform point = candidates[Random.Range(0, candidates.Count)];
+                Vector2 offset = Random.insideUnitCircle * pickupSpawnRandomRadius;
+                candidatePosition = point.position + new Vector3(offset.x, 0f, offset.y);
+            }
+            else
+            {
+                Vector2 offset = Random.insideUnitCircle * pickupSpawnRandomRadius;
+                candidatePosition = transform.position + new Vector3(offset.x, 0f, offset.y);
+            }
+
+            if (NavMesh.SamplePosition(
+                    candidatePosition,
+                    out NavMeshHit hit,
+                    pickupSpawnNavMeshRadius,
+                    filter))
+            {
+                spawnPosition = hit.position + Vector3.up * pickupSpawnHeight;
+                return true;
+            }
+        }
+
+        spawnPosition = default;
+        return false;
+    }
+
+    private bool TryStartCriticalNeedsEnding()
+    {
+        // Hunger is stored as an adverse need, so compare its inverse (satiety) with the other care stats.
+        int satiety = 100 - Stats.Hunger;
+        if (_criticalNeedsEndingStarted ||
+            Stats.Sleep >= criticalStatThreshold ||
+            satiety >= criticalStatThreshold ||
+            Stats.Love >= criticalStatThreshold ||
+            Stats.Happiness >= criticalStatThreshold)
+        {
+            return false;
+        }
+
+        _criticalNeedsEndingStarted = true;
+
+        if (GameStateMachine.Instance == null)
+        {
+            Debug.LogError($"{nameof(GameStateMachine)} is required to show the critical-needs ending.", this);
+        }
+        else
+        {
+            GameStateMachine.Instance.SetState(GameState.GameOver);
+        }
+
+        Time.timeScale = 0f;
+        GameEvents.RaiseGameEnded(
+            "The Worm Couldn't Go On",
+            "Every need was neglected for too long. Your worm is gone."
+        );
+        return true;
     }
 
     private void ResolveSceneReferences()
@@ -381,10 +711,11 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
     {
         if (Stats.Sleep < sleepThreshold &&
             bed != null &&
-            Vector3.Distance(transform.position, bed.position) <= GetBedArrivalDistance())
+            Vector3.Distance(transform.position, bed.position) <= GetNeedArrivalDistance())
         {
             if (_sleepCoroutine == null)
             {
+                SetSleepingAnimation(true);
                 _sleepCoroutine = StartCoroutine(RecoverSleep());
             }
 
@@ -394,38 +725,97 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         StopSleeping();
     }
 
+    private void UpdateEatingState()
+    {
+        if (Stats.Hunger >= hungerThreshold &&
+            kitchenPoint != null &&
+            Vector3.Distance(transform.position, kitchenPoint.position) <= GetNeedArrivalDistance())
+        {
+            if (_eatingCoroutine == null)
+            {
+                _eatingCoroutine = StartCoroutine(RecoverHunger());
+            }
+
+            return;
+        }
+
+        StopEating();
+    }
+
     private IEnumerator RecoverSleep()
     {
         while (Stats.Sleep < sleepThreshold && IsAtBed())
         {
-            yield return new WaitForSeconds(GetSleepRecoveryInterval());
+            yield return WaitForActiveTime(GetRecoveryInterval(sleepRecoveryStepsPerDay));
 
-            if (Stats.Sleep < sleepThreshold && IsAtBed())
+            if (GameStateMachine.Instance != null &&
+                GameStateMachine.Instance.IsPlaying &&
+                Stats.Sleep < sleepThreshold &&
+                IsAtBed())
             {
                 Stats.Modify(StatsType.Sleep, sleepRecoveryAmount);
             }
         }
 
+        SetSleepingAnimation(false);
         _sleepCoroutine = null;
     }
 
-    private float GetSleepRecoveryInterval()
+    private IEnumerator RecoverHunger()
+    {
+        while (Stats.Hunger >= hungerThreshold && IsAtKitchen())
+        {
+            yield return WaitForActiveTime(GetRecoveryInterval(hungerRecoveryStepsPerDay));
+
+            if (GameStateMachine.Instance != null &&
+                GameStateMachine.Instance.IsPlaying &&
+                Stats.Hunger >= hungerThreshold &&
+                IsAtKitchen())
+            {
+                Stats.Modify(StatsType.Hunger, -hungerRecoveryAmount);
+            }
+        }
+
+        _eatingCoroutine = null;
+    }
+
+    private IEnumerator WaitForActiveTime(float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (GameStateMachine.Instance != null && GameStateMachine.Instance.IsPlaying)
+            {
+                elapsed += Time.deltaTime;
+            }
+
+            yield return null;
+        }
+    }
+
+    private float GetRecoveryInterval(int stepsPerDay)
     {
         if (_dayCycle == null || _dayCycle.dayDuration <= 0f)
         {
             return 1f;
         }
 
-        return _dayCycle.dayDuration / Mathf.Max(1, sleepRecoveryStepsPerDay);
+        return _dayCycle.dayDuration / Mathf.Max(1, stepsPerDay);
     }
 
     private bool IsAtBed()
     {
         return bed != null &&
-            Vector3.Distance(transform.position, bed.position) <= GetBedArrivalDistance();
+            Vector3.Distance(transform.position, bed.position) <= GetNeedArrivalDistance();
     }
 
-    private float GetBedArrivalDistance()
+    private bool IsAtKitchen()
+    {
+        return kitchenPoint != null &&
+            Vector3.Distance(transform.position, kitchenPoint.position) <= GetNeedArrivalDistance();
+    }
+
+    private float GetNeedArrivalDistance()
     {
         return Mathf.Max(0.5f, _agent != null ? _agent.stoppingDistance + 0.35f : 0.5f);
     }
@@ -436,6 +826,88 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
         {
             StopCoroutine(_sleepCoroutine);
             _sleepCoroutine = null;
+        }
+
+        SetSleepingAnimation(false);
+    }
+
+    private void SetSleepingAnimation(bool isSleeping)
+    {
+        if (_sleepAnimationActive == isSleeping)
+        {
+            return;
+        }
+
+        if (wormAnimator == null)
+        {
+            wormAnimator = GetComponentInChildren<Animator>(true);
+        }
+
+        if (wormAnimator == null || string.IsNullOrWhiteSpace(sleepingAnimationParameter))
+        {
+            return;
+        }
+
+        bool hasParameter = false;
+        foreach (AnimatorControllerParameter parameter in wormAnimator.parameters)
+        {
+            if (parameter.name == sleepingAnimationParameter &&
+                parameter.type == AnimatorControllerParameterType.Bool)
+            {
+                hasParameter = true;
+                break;
+            }
+        }
+
+        if (!hasParameter)
+        {
+            if (!_warnedMissingSleepAnimationParameter)
+            {
+                Debug.LogWarning(
+                    $"Animator on {name} needs a Bool parameter named '{sleepingAnimationParameter}' to play the sleep animation.",
+                    this
+                );
+                _warnedMissingSleepAnimationParameter = true;
+            }
+
+            return;
+        }
+
+        wormAnimator.SetBool(sleepingAnimationParameter, isSleeping);
+        _sleepAnimationActive = isSleeping;
+    }
+
+    private void UpdateMoodMovementSpeed()
+    {
+        if (_agent == null || Stats == null || _baseAgentSpeed <= 0f)
+        {
+            return;
+        }
+
+        float speedMultiplier = 1f;
+        if (Stats.Happiness < veryLowSocialThreshold)
+        {
+            speedMultiplier = sadSpeedMultiplier;
+        }
+        else if (Stats.Happiness >= approachSocialThreshold)
+        {
+            speedMultiplier = happySpeedMultiplier;
+        }
+
+        float targetSpeed = _baseAgentSpeed * speedMultiplier;
+        _agent.speed = Mathf.MoveTowards(
+            _agent.speed,
+            targetSpeed,
+            moodSpeedChangeRate * Time.deltaTime
+        );
+    }
+
+    private void StopEating()
+    {
+        if (_eatingCoroutine != null)
+        {
+            StopCoroutine(_eatingCoroutine);
+            _eatingCoroutine = null;
         }
     }
 
@@ -853,11 +1325,6 @@ public class WormAI : MonoBehaviour, IVisitable, IInteractable
             Debug.LogWarning($"{name}: stopped navigation because {reason}.", this);
             _navigationWarningExpiresAt = Time.time + 2f;
         }
-    }
-
-    private void OnDisable()
-    {
-        StopSleeping();
     }
 
 }

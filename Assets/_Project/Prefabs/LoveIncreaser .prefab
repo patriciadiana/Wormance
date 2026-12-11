@@ -68,12 +68,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3214702952b216fec8298aeb377e6700, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatModifierPickup
-  allowAIAutoCollect: 0
+  allowAIAutoCollect: 1
   handTransform: {fileID: 0}
   isPicked: 0
   type: 2
   opTYPE: 0
   value: 40
+  effectMode: 0
   duration: 60
 --- !u!54 &8841738320342033736
 Rigidbody:

@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Cat Cap
   prefab: {fileID: 4587497568959959323, guid: 3d50352949b97744fa23fe3aaa2061c3, type: 3}
+  wormAffinity: 1
+  happinessEffect: 10
+  loveEffect: 5

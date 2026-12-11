@@ -4,10 +4,12 @@ using UnityEngine.AI;
 public class PlayerHandInventory : MonoBehaviour
 {
     [SerializeField] private GameObject heldPickup;
+    [SerializeField] private Transform handTransform;
     [SerializeField] private float throwForce = 5f;
 
     public GameObject HeldPickup => heldPickup;
     public bool HasHeldPickup => heldPickup != null;
+    public Transform HandTransform => handTransform;
 
     public void SetHeldPickup(GameObject pickup)
     {

@@ -26,4 +26,9 @@ public class WormSaveData
     public int hunger;
     public int love;
     public int happiness;
+    public bool hasConfirmedOutfit;
+    public int selectedHatIndex = -1;
+    public int selectedEyewearIndex = -1;
+    public int appliedHappinessEffect;
+    public int appliedLoveEffect;
 }

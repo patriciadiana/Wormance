@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AccessoryData
   accessoryName: Summer Hat
   prefab: {fileID: 3248701482145804691, guid: b683c92a85939d2448e7ab7dd8717210, type: 3}
+  wormAffinity: 0
+  happinessEffect: 10
+  loveEffect: 5

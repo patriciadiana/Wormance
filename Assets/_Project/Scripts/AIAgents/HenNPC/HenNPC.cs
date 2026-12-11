@@ -11,7 +11,7 @@ public class HenNPC : MonoBehaviour, IInteractable
     [SerializeField] private float repathInterval = 0.5f;
 
     [Header("Pecking")]
-    [SerializeField] private float peckInterval = 1.5f;
+    [SerializeField] private float peckInterval = 5f;
     [SerializeField] private int peckHappinessLoss = 2;
 
     [Header("Fleeing")]
