@@ -100528,7 +100528,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ae64d18558e978419937e5075a17ab4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuGame
-  menuSceneName: OanaScene
+  menuSceneName: MainMenuScene
   pauseAudio: 1
 --- !u!114 &1781078199
 MonoBehaviour:
@@ -132179,10 +132179,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1759731777091910999, guid: e4b9be78c23cde141a717ddc58d3a8b8, type: 3}
-      propertyPath: value
-      value: -20
-      objectReference: {fileID: 0}
-    - target: {fileID: 1759731777091910999, guid: e4b9be78c23cde141a717ddc58d3a8b8, type: 3}
       propertyPath: handTransform
       value: 
       objectReference: {fileID: 1094711028}
@@ -141271,6 +141267,30 @@ PrefabInstance:
       propertyPath: handInventory
       value: 
       objectReference: {fileID: 1222664500}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.5999999
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.99180746
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.12774195
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248190708472989035, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 14.678
+      objectReference: {fileID: 0}
     - target: {fileID: 8493857026118672201, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
       propertyPath: m_Name
       value: Player
@@ -141282,6 +141302,14 @@ PrefabInstance:
     - target: {fileID: 8493857026118672201, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
       propertyPath: m_TagString
       value: Untagged
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778134330699216071, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.827
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778134330699216071, guid: d2415ccae33c35a418f70b23e9ddab34, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.609
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

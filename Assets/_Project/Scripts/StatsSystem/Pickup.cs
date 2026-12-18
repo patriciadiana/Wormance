@@ -99,24 +99,22 @@ public abstract class Pickup : MonoBehaviour, IVisitor,IInteractable
     {
         Collider[] colliders = GetComponentsInChildren<Collider>(true);
         foreach (Collider col in colliders)
-        {
             col.enabled = enabled;
-        }
 
         Rigidbody[] rigidbodies = GetComponentsInChildren<Rigidbody>(true);
         foreach (Rigidbody body in rigidbodies)
         {
-            if (!enabled)
+            if (!enabled && !body.isKinematic)
             {
-                if (!body.isKinematic)
-                {
-                    body.linearVelocity = Vector3.zero;
-                    body.angularVelocity = Vector3.zero;
-                }
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
             }
 
             body.detectCollisions = enabled;
             body.isKinematic = !enabled;
+
+            if (enabled)
+                body.useGravity = true;
         }
     }
 
@@ -170,21 +168,21 @@ public abstract class Pickup : MonoBehaviour, IVisitor,IInteractable
         return handInventory;
     }
 
-public bool ReleaseFromPlayerHand(Vector3 worldPosition)
-{
-    if (_isConsumed || !_isHeldByPlayer)
-        return false;
+    public bool ReleaseFromPlayerHand(Vector3 worldPosition)
+    {
+        if (_isConsumed || !_isHeldByPlayer)
+            return false;
 
-    _isHeldByPlayer = false;
+        _isHeldByPlayer = false;
 
-    transform.SetParent(null, true);
-    transform.position = worldPosition;
+        transform.SetParent(null, true);
+        transform.position = worldPosition;
 
-    SetVisualEnabled(true);
-    SetWorldPhysicsEnabled(true);
+        SetVisualEnabled(true);
+        SetWorldPhysicsEnabled(true);
 
-    return true;
-}
+        return true;
+    }
 
 
     public string GetPrompt()
@@ -212,7 +210,10 @@ public bool ReleaseFromPlayerHand(Vector3 worldPosition)
 
         if (_isHeldByPlayer)
         {
-            ReleaseFromPlayerHand(interactor.transform.position + interactor.transform.forward);
+            if (handInventory.HeldPickup == gameObject)
+                handInventory.SetHeldPickup(null);
+
+            ReleaseFromPlayerHand(interactor.transform.position + interactor.transform.forward * 0.5f);
             return;
         }
 

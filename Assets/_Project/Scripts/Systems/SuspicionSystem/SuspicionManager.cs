@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SuspicionManager : Singleton<SuspicionManager>
+public class SuspicionManager : Singleton<SuspicionManager>, ISaveable
 {
     public const float Min = 0f;
     public const float Max = 100f;
@@ -45,5 +45,37 @@ public class SuspicionManager : Singleton<SuspicionManager>
         }
         result.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
         return result;
+    }
+
+    public void SaveData(GameSaveData saveData)
+    {
+        saveData.suspicionData = new List<SuspicionSaveData>();
+
+        foreach (var kvp in suspicions)
+        {
+            if (kvp.Value <= 0f) continue;
+            saveData.suspicionData.Add(new SuspicionSaveData
+            {
+                npcId = kvp.Key,
+                level = kvp.Value
+            });
+        }
+    }
+
+    public void LoadData(GameSaveData saveData)
+    {
+        suspicions.Clear();
+
+        if (saveData?.suspicionData != null)
+        {
+            foreach (var entry in saveData.suspicionData)
+            {
+                if (string.IsNullOrEmpty(entry.npcId)) continue;
+                suspicions[entry.npcId] = Mathf.Clamp(entry.level, Min, Max);
+            }
+        }
+
+        foreach (var kvp in suspicions)
+            OnSuspicionChanged?.Invoke(kvp.Key, kvp.Value);
     }
 }

@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 public class MenuGame : MonoBehaviour
 {
     [Header("Scenes")]
-    [SerializeField] private string menuSceneName = "OanaScene";
+    [SerializeField] private string menuSceneName = "MainMenuScene";
 
     [Header("Settings")]
     [SerializeField] private bool pauseAudio = true;
@@ -37,9 +37,9 @@ public class MenuGame : MonoBehaviour
     private bool MenuKeyPressed()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.Alpha1);
+    return Input.GetKeyDown(KeyCode.Escape);
 #endif
     }
 

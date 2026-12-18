@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DayCycleSystem : MonoBehaviour
+public class DayCycleSystem : MonoBehaviour, ISaveable
 {
     [SerializeField] private DayCycleConfig config;
     [SerializeField] private bool autoStart = true;
@@ -13,8 +13,12 @@ public class DayCycleSystem : MonoBehaviour
 
     private void Start()
     {
-        if (autoStart)
-            StartNewGame();
+        if (!autoStart) return;
+
+        if (SaveSystem.HasSaveFileStatic())
+            return;
+
+        StartNewGame();
     }
 
     public void StartNewGame()
@@ -71,5 +75,44 @@ public class DayCycleSystem : MonoBehaviour
     {
         if (currentDay >= config.finalDay) return;
         BeginDay();
+    }
+
+    public void SaveData(GameSaveData saveData)
+    {
+        if (config == null) return;
+
+        saveData.dayData = new DaySaveData
+        {
+            currentDay = currentDay,
+            dayTimer = dayTimer,
+            isRunning = isRunning
+        };
+    }
+
+    public void LoadData(GameSaveData saveData)
+    {
+        if (saveData?.dayData == null) return;
+        if (saveData.dayData.currentDay <= 0) return;
+
+        if (config == null)
+        {
+            Debug.LogError("[DayCycleSystem] Missing config — cannot load day state.");
+            return;
+        }
+
+        currentDay = saveData.dayData.currentDay;
+        dayTimer = saveData.dayData.dayTimer;
+        dayDuration = config.dayDurationSeconds;
+        isRunning = saveData.dayData.isRunning;
+
+        if (isRunning)
+        {
+            GameStateMachine.Instance?.SetState(GameState.Playing);
+            GameEvents.RaiseDayTimeChanged(dayProgress);
+        }
+        else
+        {
+            GameStateMachine.Instance?.SetState(GameState.DaySummary);
+        }
     }
 }

@@ -38,17 +38,17 @@ public class VolumeSettings : MonoBehaviour
     public void SetSoundVolume()
     {
         float volume = soundSlider.value;
-        audioMixer.SetFloat("SoundVolume", Mathf.Log10(volume) * 20);
+        audioMixer.SetFloat("MasterExposedParam", Mathf.Log10(volume) * 20);
     }
     public void SetMusicVolume()
     {
         float volume = musicSlider.value;
-        audioMixer.SetFloat("MusicVolume", Mathf.Log10(volume) * 20);
+        audioMixer.SetFloat("MusicExposedParam", Mathf.Log10(volume) * 20);
     }
     public void SetSFXVolume()
     {
         float volume = SFXSlider.value;
-        audioMixer.SetFloat("SFXVolume", Mathf.Log10(volume) * 20);
+        audioMixer.SetFloat("SFXExposedParam", Mathf.Log10(volume) * 20);
     }
     private void SaveVolume()
     {
