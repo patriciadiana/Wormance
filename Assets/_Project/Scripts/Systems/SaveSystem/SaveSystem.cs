@@ -6,6 +6,11 @@ using UnityEngine;
 
 public class SaveSystem : Singleton<SaveSystem>
 {
+    public static string SaveFilePath =>
+        Path.Combine(Application.persistentDataPath, "WormanceSave.json");
+
+    public static bool HasSaveFileStatic() => File.Exists(SaveFilePath);
+
     private string saveFilePath;
     private float autosaveInterval = 5f;
     private Coroutine autoSaveCoroutine;
@@ -13,9 +18,11 @@ public class SaveSystem : Singleton<SaveSystem>
 
     private void Awake()
     {
-        saveFilePath = Path.Combine(Application.persistentDataPath, "WormanceSave.json");
+        saveFilePath = SaveFilePath;
         Debug.Log(saveFilePath);
     }
+
+    public bool HasSaveFile() => File.Exists(saveFilePath);
 
     private void Start()
     {

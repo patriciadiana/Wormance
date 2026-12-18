@@ -16,6 +16,8 @@ public class DayCycleDebugUI : MonoBehaviour
 
     [SerializeField] private WormAI wormAI;
 
+    private int lastShownDay = -1;
+
     private void Awake()
     {
         if (player == null)
@@ -45,13 +47,29 @@ public class DayCycleDebugUI : MonoBehaviour
 
     void Update()
     {
+        SyncDayDisplay();
         RefreshStatsText();
+    }
+
+    private void SyncDayDisplay()
+    {
+        if (dayCycle == null || dayLabel == null) return;
+        if (dayCycle.currentDay <= 0) return;
+
+        if (dayCycle.currentDay == lastShownDay) return;
+
+        lastShownDay = dayCycle.currentDay;
+        dayLabel.text = $"Day {dayCycle.currentDay}";
+
+        if (dayProgressFill != null)
+            dayProgressFill.fillAmount = 1f - dayCycle.dayProgress;
     }
 
     void HandleDayStarted(int day)
     {
-        summaryPanel.SetActive(false);
+        lastShownDay = day;
         dayLabel.text = $"Day {day}";
+        summaryPanel.SetActive(false);
         RefreshStatsText();
         dayProgressFill.fillAmount = 0f;
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -140,8 +141,10 @@ public class Menu : MonoBehaviour
 
     void RefreshMenu()
     {
+        bool hasSave = File.Exists(SaveSystem.SaveFilePath);
+
         if (continueButton != null)
-            continueButton.interactable = gameStarted;
+            continueButton.interactable = hasSave;
 
         if (preNewGame != null) preNewGame.SetActive(!gameStarted);
         if (postNewGame != null) postNewGame.SetActive(gameStarted);
@@ -151,12 +154,25 @@ public class Menu : MonoBehaviour
     {
         gameStarted = true;
         RefreshMenu();
+
+        if (File.Exists(SaveSystem.SaveFilePath))
+        {
+            File.Delete(SaveSystem.SaveFilePath);
+            Debug.Log("[Menu] Deleted previous save for New Game.");
+        }
+
         SceneManager.LoadScene(gameSceneName);
     }
 
     public void ContinueClicked()
     {
-        //WIP
+        if (!File.Exists(SaveSystem.SaveFilePath))
+        {
+            Debug.LogWarning("[Menu] No save file found — cannot continue.");
+            return;
+        }
+
+        SceneManager.LoadScene(gameSceneName);
     }
 
     public void OptionsClicked()

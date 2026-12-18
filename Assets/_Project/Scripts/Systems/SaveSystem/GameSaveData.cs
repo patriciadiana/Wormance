@@ -7,9 +7,15 @@ public class GameSaveData
     public string currentScene;
     public PlayerSaveData playerData = new PlayerSaveData();
     public WormSaveData wormData = new WormSaveData();
+
+    public DaySaveData dayData = new DaySaveData();
+
     // NPC schedules
     public List<NPCScheduledDay> npcSchedule =
         new List<NPCScheduledDay>();
+
+    // NPC suspicions (per npcId)
+    public List<SuspicionSaveData> suspicionData = new List<SuspicionSaveData>();
 }
 
 [System.Serializable]
@@ -31,4 +37,19 @@ public class WormSaveData
     public int selectedEyewearIndex = -1;
     public int appliedHappinessEffect;
     public int appliedLoveEffect;
+}
+
+[System.Serializable]
+public class DaySaveData
+{
+    public int currentDay;
+    public float dayTimer;
+    public bool isRunning;
+}
+
+[System.Serializable]
+public class SuspicionSaveData
+{
+    public string npcId;
+    public float level;
 }
